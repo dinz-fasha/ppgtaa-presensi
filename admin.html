@@ -1,7 +1,6 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-<script src="./config.js"></script>
 <base target="_top">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -211,10 +210,13 @@ table.ht tr.chg td{background:#fff8e1}
 <section id="pin">
   <div class="pinbox">
     <h1>Presensi Sambung Generus<br>Tegal Alur A</h1>
-    <p>Masukkan PIN admin</p>
-    <input id="pinInput" type="password" inputmode="numeric" autocomplete="off" maxlength="12">
+    <p id="loginCaption">Login menggunakan username dan password</p>
+    <input id="loginUser" type="text" placeholder="Username" autocomplete="username" maxlength="32">
+    <input id="loginPass" type="password" placeholder="Password" autocomplete="current-password">
+    <input id="setupPin" type="password" placeholder="PIN Admin lama (setup pertama)" autocomplete="off" style="display:none;margin-top:8px">
     <div class="err" id="pinErr"></div>
     <button class="btn" id="pinBtn">Masuk</button>
+    <div id="setupNote" style="display:none;margin-top:10px;font-size:12px;color:#6b6890">Belum ada akun. Buat akun Admin pertama menggunakan PIN Admin lama.</div>
     <div class="copy">&copy; 2026 Nurdin Febriyanto - Ver 1.0</div>
   </div>
 </section>
@@ -225,7 +227,7 @@ table.ht tr.chg td{background:#fff8e1}
       <div class="title">PRESENSI SAMBUNG GENERUS TEGAL ALUR A<small>Admin</small></div>
       <div class="hbtns">
         <a class="hbtn off" id="pubOpen" href="#" target="_blank" rel="noopener">&#127760; Halaman Public</a>
-        <button class="hbtn" id="histBtn">&#128337; History</button>
+        <span id="whoami" class="hbtn"></span><button class="hbtn" id="manageBtn" style="display:none">&#128100; Manajemen Pengguna</button><button class="hbtn" id="logoutBtn">Keluar</button><button class="hbtn" id="histBtn">&#128337; History</button>
       </div>
     </div>
     <div class="tabs">
@@ -321,6 +323,14 @@ table.ht tr.chg td{background:#fff8e1}
     </div>
     <div id="hList"></div>
   </section>
+  <section id="tManage" class="hide">
+    <div class="card"><h2>Manajemen Pengguna</h2><div class="tabs" style="margin-top:12px">
+      <button class="tab on" data-m="mCreate">Buat User</button><button class="tab" data-m="mPassword">Ubah Password</button><button class="tab" data-m="mLogs">History / Log Aktivitas</button>
+    </div></div>
+    <div id="mCreate" class="card"><h3>Buat User</h3><div class="grid"><div class="field"><label>Username</label><input id="newUsername" maxlength="32" autocomplete="off"></div><div class="field"><label>Password (minimal 10 karakter)</label><input id="newPassword" type="password" autocomplete="new-password"></div><div class="field"><label>Role</label><select id="newRole"><option>Guru</option><option>Admin</option></select></div></div><button class="btn" id="createUserBtn">Buat User</button></div>
+    <div id="mPassword" class="card hide"><h3>Ubah Password User</h3><div class="grid"><div class="field"><label>Pilih user</label><select id="passwordUser"></select></div><div class="field"><label>Password baru (minimal 10 karakter)</label><input id="resetPassword" type="password" autocomplete="new-password"></div></div><button class="btn" id="changePasswordBtn">Simpan Password</button></div>
+    <div id="mLogs" class="card hide"><h3>Log Aktivitas</h3><button class="btn" id="refreshLogsBtn">Muat ulang log</button><div style="overflow:auto;margin-top:12px"><table class="db"><thead><tr><th>Waktu</th><th>User</th><th>Aksi / Status</th><th>IP</th><th>Lokasi</th><th>Browser / OS</th><th>Detail</th></tr></thead><tbody id="activityBody"></tbody></table></div></div>
+  </section>
   </main>
   <footer class="copy">&copy; 2026 Nurdin Febriyanto - Ver 1.0</footer>
 </div>
@@ -329,76 +339,40 @@ table.ht tr.chg td{background:#fff8e1}
   <div class="mbox">
     <h3 id="mTitle"></h3>
     <p id="mText"></p>
-    <div class="field" id="mField"><label>Nama pengedit</label><input id="mInput" placeholder="Nama Anda" autocomplete="off"></div>
+    <div class="field hide" id="mField"><input id="mInput" autocomplete="off"></div>
     <div class="err" id="mErr" style="margin-top:6px"></div>
     <div class="mbtns"><button class="btn alt" id="mNo">Batal</button><button class="btn" id="mOk">OK</button></div>
   </div>
 </div>
 <div id="toast" class="hide"></div>
 
+<script src="config.js"></script>
 <script>
 var BULAN=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
 var HARI=['Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
 var HARI3=['Sn','Sl','Rb','Km','Jm','Sb'];
 var KELAS=['Paud','Caberawit','Generus'];
 var $=function(id){return document.getElementById(id)};
-var PIN=sessionStorage.getItem('pin')||'';
+var PIN=sessionStorage.getItem('sessionToken')||'';
+var CURRENT_USER=null;
 var state={kelas:'Paud',names:[],marks:{},jk:{},loaded:null};
-var dKelas='',lastEditor='';
-try{lastEditor=sessionStorage.getItem('editor')||''}catch(e){}
-
-function run(fn){
-  var args=[].slice.call(arguments,1);
-  if(!window.PPGTAA_API_URL) return Promise.reject(new Error('Alamat API belum diatur di config.js'));
-  return fetch(window.PPGTAA_API_URL,{
-    method:'POST',headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({fn:fn,args:args})
-  }).then(function(r){return r.json()}).then(function(r){
-    if(!r||!r.ok) throw new Error((r&&r.error)||'Permintaan API gagal');
-    return r.data;
-  });
-}
+var dKelas='';
+function run(fn){var args=[].slice.call(arguments,1);return fetch(window.PPGTAA_API_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({fn:fn,args:args})}).then(function(r){return r.json()}).then(function(x){if(!x.ok)throw new Error(x.error||'Permintaan gagal');return x.data;});}
 function msg(e){return String((e&&e.message)||e).replace(/^Error:\s*/,'')}
 function toast(t,bad){var el=$('toast');el.textContent=t;el.className=bad?'bad':'';clearTimeout(toast.t);toast.t=setTimeout(function(){el.className='hide'},3200)}
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function busy(btn,on,label){btn.disabled=on;if(on){btn.dataset.l=btn.innerHTML;btn.innerHTML='<span class="spin"></span>'+(label||'Memproses...')}else if(btn.dataset.l){btn.innerHTML=btn.dataset.l}}
 
-/* ---------- Jendela konfirmasi / nama pengedit ---------- */
-function ask(o){
-  return new Promise(function(res){
-    $('mTitle').textContent=o.title;$('mText').textContent=o.text||'';
-    $('mField').classList.toggle('hide',!o.input);$('mErr').textContent='';
-    $('mInput').value=lastEditor;
-    $('mOk').textContent=o.okLabel||'OK';$('mOk').className='btn'+(o.danger?' red':'');
-    $('modal').classList.remove('hide');
-    if(o.input)setTimeout(function(){$('mInput').focus()},50);
-    function done(ok){
-      var name=$('mInput').value.trim();
-      if(ok&&o.input&&!name){$('mErr').textContent='Nama pengedit wajib diisi';return}
-      if(ok&&o.input){lastEditor=name;try{sessionStorage.setItem('editor',name)}catch(e){}}
-      $('modal').classList.add('hide');$('mOk').onclick=$('mNo').onclick=$('mInput').onkeydown=null;
-      res(ok?{ok:true,name:name}:{ok:false});
-    }
-    $('mOk').onclick=function(){done(true)};$('mNo').onclick=function(){done(false)};
-    $('mInput').onkeydown=function(e){if(e.key==='Enter')done(true)};
-  });
-}
+/* ---------- Jendela konfirmasi ---------- */
+function ask(o){return new Promise(function(res){$('mTitle').textContent=o.title;$('mText').textContent=o.text||'';$('mField').classList.add('hide');$('mErr').textContent='';$('mOk').textContent=o.okLabel||'OK';$('mOk').className='btn'+(o.danger?' red':'');$('modal').classList.remove('hide');function done(ok){$('modal').classList.add('hide');$('mOk').onclick=$('mNo').onclick=null;res({ok:ok});}$('mOk').onclick=function(){done(true)};$('mNo').onclick=function(){done(false)};});}
 
-/* ---------- PIN ---------- */
-function tryLogin(p){
-  return run('getInit',p).then(function(r){
-    PIN=p;sessionStorage.setItem('pin',p);$('pin').classList.add('hide');$('app').classList.remove('hide');
-    var a=$('pubOpen');if(r.viewUrl){a.href=r.viewUrl;a.classList.remove('off')}
-    boot(r.db);
-  });
-}
-$('pinBtn').onclick=function(){
-  var p=$('pinInput').value.trim();if(!p)return;
-  busy($('pinBtn'),true,'Memeriksa...');$('pinErr').textContent='';
-  tryLogin(p).catch(function(e){$('pinErr').textContent=msg(e)}).then(function(){busy($('pinBtn'),false)});
-};
-$('pinInput').onkeydown=function(e){if(e.key==='Enter')$('pinBtn').click()};
-if(PIN){tryLogin(PIN).catch(function(){sessionStorage.removeItem('pin')})}
+/* ---------- Login username/password ---------- */
+function enterApp(r){PIN=r.token;CURRENT_USER=r.user;sessionStorage.setItem('sessionToken',PIN);sessionStorage.setItem('sessionUser',JSON.stringify(CURRENT_USER));$('pin').classList.add('hide');$('app').classList.remove('hide');$('whoami').textContent=CURRENT_USER.username+' · '+CURRENT_USER.role;$('manageBtn').style.display=CURRENT_USER.role==='Admin'?'inline-flex':'none';$('histBtn').style.display=CURRENT_USER.role==='Admin'?'inline-flex':'none';var a=$('pubOpen');if(r.viewUrl){a.href=r.viewUrl;a.classList.remove('off')}boot(r.db);}
+function tryLogin(u,p){return run('loginUser',u,p).then(enterApp);}
+function checkAuthSetup(){run('authStatus').then(function(r){if(r.needsSetup){$('setupPin').style.display='block';$('setupNote').style.display='block';$('pinBtn').textContent='Buat Admin pertama';$('loginCaption').textContent='Setup akun Admin pertama';$('pinBtn').onclick=function(){var u=$('loginUser').value.trim(),p=$('loginPass').value,pin=$('setupPin').value;if(!u||!p||!pin){$('pinErr').textContent='Isi username, password, dan PIN Admin lama.';return}busy($('pinBtn'),true,'Membuat akun...');run('setupFirstAdmin',pin,u,p).then(enterApp).catch(function(e){$('pinErr').textContent=msg(e)}).then(function(){busy($('pinBtn'),false)});};}else{$('pinBtn').onclick=function(){var u=$('loginUser').value.trim(),p=$('loginPass').value;if(!u||!p)return;$('pinErr').textContent='';busy($('pinBtn'),true,'Memeriksa...');tryLogin(u,p).catch(function(e){$('pinErr').textContent=msg(e)}).then(function(){busy($('pinBtn'),false)});};}}).catch(function(e){$('pinErr').textContent=msg(e)});}
+$('loginPass').onkeydown=function(e){if(e.key==='Enter')$('pinBtn').click()};$('loginUser').onkeydown=function(e){if(e.key==='Enter')$('loginPass').focus()};
+$('logoutBtn').onclick=function(){var t=PIN;run('logoutUser',t).catch(function(){}).then(function(){sessionStorage.removeItem('sessionToken');sessionStorage.removeItem('sessionUser');location.reload();});};
+if(PIN){run('getInit',PIN).then(function(r){var u=JSON.parse(sessionStorage.getItem('sessionUser')||'null');if(!u)throw new Error('Login ulang');enterApp({token:PIN,user:u,db:r.db,viewUrl:r.viewUrl});}).catch(function(){sessionStorage.removeItem('sessionToken');sessionStorage.removeItem('sessionUser');checkAuthSetup();});}else checkAuthSetup();
 
 /* ---------- Waktu & minggu ---------- */
 function nowJkt(){
@@ -446,11 +420,13 @@ function boot(db){
 }
 
 /* ---------- Tabs & menu ---------- */
-var SECTIONS=['tDash','tPresensi','tSiswa','tHist'];
+var SECTIONS=['tDash','tPresensi','tSiswa','tHist','tManage'];
 function show(id){
   SECTIONS.forEach(function(x){$(x).classList.toggle('hide',x!==id)});
   [].forEach.call(document.querySelectorAll('.tab'),function(x){x.classList.toggle('on',x.dataset.t===id)});
   $('histBtn').classList.toggle('on',id==='tHist');
+  $('manageBtn').classList.toggle('on',id==='tManage');
+  if(id==='tManage' && (!CURRENT_USER || CURRENT_USER.role!=='Admin')) { toast('Akses khusus Admin.',true); id='tDash'; SECTIONS.forEach(function(x){$(x).classList.toggle('hide',x!==id)}); }
   // pindah tab: bersihkan semua tampilan
   clearPresensi();clearDash();clearSiswaForm();clearHist();
   document.body.dataset.k=(id==='tPresensi')?state.kelas:'Paud';
@@ -517,10 +493,10 @@ $('saveBtn').onclick=function(){
   var l=state.loaded;
   if(!l||!state.names.length)return toast('Tidak ada siswa untuk disimpan',true);
   var marks={};state.names.forEach(function(n){marks[n]=state.marks[n]||''});
-  ask({title:'Simpan presensi',text:HARI[l.day]+', '+dateOf(l.year,l.month,l.week,l.day)+' - Kelas '+l.kelas+'. Masukkan nama pengedit untuk dicatat di Log.',input:true,okLabel:'Save'}).then(function(a){
+  ask({title:'Simpan presensi',text:HARI[l.day]+', '+dateOf(l.year,l.month,l.week,l.day)+' - Kelas '+l.kelas+'. Aktivitas akan dicatat otomatis menggunakan username login.',input:false,okLabel:'Save'}).then(function(a){
     if(!a.ok)return;
     busy($('saveBtn'),true,'Menyimpan...');
-    return run('savePresensi',PIN,{kelas:l.kelas,year:l.year,month:l.month,week:l.week,day:l.day,marks:marks,names:state.names,editor:a.name})
+    return run('savePresensi',PIN,{kelas:l.kelas,year:l.year,month:l.month,week:l.week,day:l.day,marks:marks,names:state.names})
     .then(function(r){toast((r.created?'Sheet baru dibuat: ':'Tersimpan di ')+r.sheetName);clearPresensi('Data tersimpan. Klik kelas atau ubah pilihan tahun, bulan, minggu, atau hari untuk memuat data lagi.')})
     .catch(function(e){toast(msg(e),true)}).then(function(){busy($('saveBtn'),false);if(!state.loaded)$('saveBtn').disabled=true});
   });
@@ -552,9 +528,9 @@ $('addBtn').onclick=function(){
   if(!d.nama.trim())return toast('Nama siswa wajib diisi',true);
   if(!d.kelas)return toast('Pilih kelas',true);
   if(!d.jk)return toast('Pilih jenis kelamin',true);
-  ask({title:'Simpan siswa',text:d.nama.trim()+' - kelas '+d.kelas+'. Masukkan nama pengedit untuk dicatat di Log.',input:true,okLabel:'Simpan'}).then(function(a){
+  ask({title:'Simpan siswa',text:d.nama.trim()+' - kelas '+d.kelas+'. Aktivitas akan dicatat otomatis menggunakan username login.',input:false,okLabel:'Simpan'}).then(function(a){
     if(!a.ok)return;
-    d.editor=a.name;busy($('addBtn'),true,'Menyimpan...');
+    busy($('addBtn'),true,'Menyimpan...');
     return run('addSiswa',PIN,d).then(function(){
       toast(d.nama.trim()+' tersimpan di Database');clearSiswaForm();refreshDb();
     }).catch(function(e){toast(msg(e),true)}).then(function(){busy($('addBtn'),false)});
@@ -563,10 +539,10 @@ $('addBtn').onclick=function(){
 $('delBtn').onclick=function(){
   var v=$('delSel').value;if(!v)return toast('Pilih nama siswa dulu',true);
   var p=v.split('|'),kelas=p[0],nama=p.slice(1).join('|');
-  ask({title:'Hapus siswa?',text:'PERINGATAN: baris "'+nama+'" (kelas '+kelas+') akan dihapus dari sheet Database dan tidak bisa dikembalikan dari web. Data presensi yang sudah pernah diinput tidak berubah. Masukkan nama pengedit untuk melanjutkan.',input:true,okLabel:'Ya, hapus',danger:true}).then(function(a){
+  ask({title:'Hapus siswa?',text:'PERINGATAN: baris "'+nama+'" (kelas '+kelas+') akan dihapus dari sheet Database dan tidak bisa dikembalikan dari web. Data presensi yang sudah pernah diinput tidak berubah. Aktivitas akan dicatat otomatis menggunakan username login.',input:false,okLabel:'Ya, hapus',danger:true}).then(function(a){
     if(!a.ok)return;
     busy($('delBtn'),true,'Menghapus...');
-    return run('deleteSiswa',PIN,nama,kelas,a.name).then(function(){
+    return run('deleteSiswa',PIN,nama,kelas).then(function(){
       toast(nama+' dihapus dari Database');clearSiswaForm();refreshDb();
     }).catch(function(e){toast(msg(e),true)}).then(function(){busy($('delBtn'),false)});
   });
@@ -628,10 +604,10 @@ $('hList').onclick=function(e){
   }else if(d.type==='tambah')txt='Siswa "'+d.row.nama+'" ('+d.row.kelas+') akan dihapus dari sheet Database (membatalkan penambahan). Data presensi tidak berubah.';
   else if(d.type==='hapus')txt='Siswa "'+d.row.nama+'" ('+d.row.kelas+') akan dimasukkan kembali ke sheet Database.';
   else if(d.type==='ttd')txt='Tanggal TTD akan dikembalikan menjadi: '+d.before+'.';
-  ask({title:'Kembalikan riwayat #'+it.id+'?',text:txt+' Masukkan nama pengedit untuk dicatat di Log.',input:true,okLabel:'Ya, kembalikan',danger:true}).then(function(a){
+  ask({title:'Kembalikan riwayat #'+it.id+'?',text:txt+' Aktivitas akan dicatat otomatis menggunakan username login.',input:false,okLabel:'Ya, kembalikan',danger:true}).then(function(a){
     if(!a.ok)return;
     busy(b,true,'Memproses...');
-    return run('restoreHistory',PIN,it.id,a.name).then(function(r){
+    return run('restoreHistory',PIN,it.id).then(function(r){
       if(r.skipped&&r.skipped.length)return ask({title:'Sebagian dikembalikan',text:r.info+'. Dilewati: '+r.skipped.join('; '),okLabel:'OK'});
       toast('Dikembalikan: '+r.info);
     }).then(function(){loadHist();run('getDatabase',PIN).then(renderDb).catch(function(){})})
@@ -772,10 +748,10 @@ function renderClass(r){
 function downloadPdf(){
   var q=dLoaded;if(!q)return;
   var n=nowJkt(),hariIni=(n.d<10?'0':'')+n.d+' '+BULAN[n.m]+' '+n.y;
-  ask({title:'Unduh PDF',text:'Tanggal TTD akan diubah menjadi hari ini ('+hariIni+'), lalu PDF diunduh. Masukkan nama pengedit untuk dicatat di Log.',input:true,okLabel:'Unduh'}).then(function(a){
+  ask({title:'Unduh PDF',text:'Tanggal TTD akan diubah menjadi hari ini ('+hariIni+'), lalu PDF diunduh. Aktivitas akan dicatat otomatis menggunakan username login.',input:false,okLabel:'Unduh'}).then(function(a){
     if(!a.ok)return;
     busy($('pdfBtn'),true,'Membuat PDF...');
-    return run('exportPdf',PIN,q.kelas,q.year,q.month,a.name).then(function(r){
+    return run('exportPdf',PIN,q.kelas,q.year,q.month).then(function(r){
       var bin=atob(r.base64),arr=new Uint8Array(bin.length);
       for(var i=0;i<bin.length;i++)arr[i]=bin.charCodeAt(i);
       var url=URL.createObjectURL(new Blob([arr],{type:'application/pdf'}));
@@ -786,6 +762,16 @@ function downloadPdf(){
     }).catch(function(e){toast(msg(e),true)}).then(function(){var b=$('pdfBtn');if(b)busy(b,false)});
   });
 }
+
+/* ---------- Manajemen pengguna (Admin only) ---------- */
+$('manageBtn').onclick=function(){show('tManage');loadUsers();loadActivity();};
+function loadUsers(){run('adminListUsers',PIN).then(function(list){$('passwordUser').innerHTML=list.map(function(u){return '<option value="'+esc(u.username)+'">'+esc(u.username)+' ('+esc(u.role)+')</option>'}).join('');}).catch(function(e){toast(msg(e),true)});}
+function loadActivity(){run('getActivityLogs',PIN,150).then(function(list){$('activityBody').innerHTML=list.map(function(x){return '<tr><td>'+esc(x.waktu)+'</td><td>'+esc(x.username)+' ('+esc(x.role)+')</td><td>'+esc(x.aksi)+'<br>'+esc(x.status)+'</td><td>'+esc(x.ip)+'</td><td>'+esc([x.kota,x.wilayah,x.negara].filter(Boolean).join(', '))+'</td><td>'+esc(x.browser)+' / '+esc(x.os)+'</td><td>'+esc(x.detail)+'</td></tr>'}).join('')||'<tr><td colspan="7">Belum ada log.</td></tr>';}).catch(function(e){toast(msg(e),true)});}
+[].forEach.call(document.querySelectorAll('[data-m]'),function(b){b.onclick=function(){[].forEach.call(document.querySelectorAll('[data-m]'),function(x){x.classList.toggle('on',x===b)});['mCreate','mPassword','mLogs'].forEach(function(id){$(id).classList.toggle('hide',id!==b.dataset.m)});if(b.dataset.m==='mLogs')loadActivity();}});
+$('createUserBtn').onclick=function(){var u=$('newUsername').value.trim(),p=$('newPassword').value,r=$('newRole').value;if(!u||!p)return toast('Username dan password wajib diisi.',true);busy(this,true,'Membuat...');run('adminCreateUser',PIN,u,p,r).then(function(){toast('User '+u+' berhasil dibuat.');$('newUsername').value='';$('newPassword').value='';loadUsers();loadActivity();}).catch(function(e){toast(msg(e),true)}).then(function(){busy($('createUserBtn'),false)});};
+$('changePasswordBtn').onclick=function(){var u=$('passwordUser').value,p=$('resetPassword').value;if(!u||!p)return toast('Pilih user dan isi password baru.',true);busy(this,true,'Menyimpan...');run('adminChangePassword',PIN,u,p).then(function(){toast('Password '+u+' berhasil diubah.');$('resetPassword').value='';loadActivity();}).catch(function(e){toast(msg(e),true)}).then(function(){busy($('changePasswordBtn'),false)});};
+$('refreshLogsBtn').onclick=loadActivity;
+
 </script>
 </body>
 </html>
