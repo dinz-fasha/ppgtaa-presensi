@@ -1,12 +1,233 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Presensi Sambung Generus Tegal Alur A</title>
+<script src="./config.js"></script>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Presensi Sambung Generus Tegal Alur A</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#231f4d;--soft:#6b6890;--bg:#fff6e5;--line:#eadfc8;--h:#16a34a;--i:#f59e0b;--g:#ef4444;--pau:#ff5d8f;--cbr:#14b8a6;--gnr:#7c5cff;--all:#ff9f1c}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:'Nunito',system-ui,sans-serif;color:var(--ink);background:var(--bg);min-height:100vh}
+h1,h2,h3,.big{font-family:'Baloo 2','Nunito',sans-serif;margin:0}
+select,input,button{font:inherit;color:inherit}
+header{background:linear-gradient(120deg,#ffd166,#ff7a8a 55%,#7c5cff);color:#fff;padding:22px 16px 26px;text-align:center}
+header h1{font-size:clamp(20px,5vw,32px);font-weight:800;line-height:1.15;text-shadow:0 2px 0 rgba(35,31,77,.25)}
+header p{margin:6px 0 0;font-weight:800;opacity:.95}
+main{max-width:1000px;margin:0 auto;padding:16px}
+.card{background:#fff;border:2px solid var(--line);border-radius:22px;padding:16px;box-shadow:0 6px 0 var(--line);margin-bottom:16px}
+.sel{display:flex;gap:10px;flex-wrap:wrap}
+.field{flex:1;min-width:130px}
+.field label{display:block;font-size:13px;font-weight:800;color:var(--soft);margin:0 0 4px 4px}
+.field select,.field input{width:100%;padding:11px 12px;border:2.5px solid var(--line);border-radius:14px;background:#fff;font-weight:700;outline:none}
+.field select:focus,.field input:focus{border-color:var(--gnr)}
+.btn{border:0;border-radius:14px;padding:12px 22px;font-weight:800;cursor:pointer;color:#fff;background:var(--gnr);transition:transform .08s}
+.btn:active{transform:scale(.97)}.btn:disabled{opacity:.6;cursor:default}
+.legend{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:8px}
+.legend span{display:inline-flex;align-items:center;gap:6px;font-weight:800;font-size:13px}
+.legend i{width:14px;height:14px;border-radius:5px;display:inline-block}
+svg.ch{width:100%;height:auto;display:block}
+svg.ch text{font-family:'Nunito',sans-serif;font-weight:800;fill:#231f4d}
+.sect{font-size:20px;font-weight:800;margin:6px 4px 10px}
+.hero{display:flex;gap:18px;align-items:center;flex-wrap:wrap;background:linear-gradient(135deg,#fff3d6,#ffe1e8);}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.k{border-radius:22px;padding:16px;color:#fff;display:flex;gap:14px;align-items:center}
+.k.Paud{background:var(--pau)} .k.Caberawit{background:var(--cbr)} .k.Generus{background:var(--gnr)}
+.ring{--p:0;--c:var(--h);width:96px;height:96px;border-radius:50%;flex:none;display:grid;place-items:center;background:conic-gradient(var(--c) calc(var(--p)*1%),rgba(255,255,255,.35) 0)}
+.ring.dark{background:conic-gradient(var(--c) calc(var(--p)*1%),#eadfc8 0)}
+.ring span{width:74px;height:74px;border-radius:50%;background:#fff;color:var(--ink);display:grid;place-items:center;font-family:'Baloo 2';font-weight:800;font-size:22px}
+.ring.big{width:130px;height:130px}.ring.big span{width:100px;height:100px;font-size:30px}
+.meta{font-weight:800;line-height:1.5}
+.meta b{font-size:20px;font-family:'Baloo 2'}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.chip{background:rgba(255,255,255,.28);border-radius:999px;padding:2px 10px;font-size:13px;font-weight:800}
+.chip.d{background:#fff;border:2px solid var(--line)}
+.chip.h{background:var(--h);color:#fff}.chip.i{background:var(--i);color:#fff}.chip.g{background:var(--g);color:#fff}
+.nodata{opacity:.9;font-weight:800}
+.k.none{background:#c9c4dd}
+.empty{text-align:center;color:var(--soft);font-weight:800;padding:20px}
+.search{position:relative}
+.list{position:absolute;left:0;right:0;top:100%;margin-top:4px;background:#fff;border:2.5px solid var(--line);border-radius:14px;max-height:260px;overflow:auto;z-index:10;box-shadow:0 10px 24px rgba(35,31,77,.18)}
+.list button{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;border:0;background:none;padding:11px 14px;font-weight:800;cursor:pointer;border-bottom:1px solid var(--line)}
+.list button:hover{background:#fff3d6}
+.tag{border-radius:999px;padding:2px 10px;color:#fff;font-size:12px;font-weight:800;flex:none}
+.tag.Paud{background:var(--pau)}.tag.Caberawit{background:var(--cbr)}.tag.Generus{background:var(--gnr)}
+.stu{display:grid;grid-template-columns:minmax(230px,300px) 1fr;gap:14px;margin-top:14px}
+@media(max-width:640px){.stu{grid-template-columns:1fr}}
+.ybox{border:2px solid var(--line);border-radius:20px;padding:16px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px}
+.ybox .chips{justify-content:center}
+.mbox2{border:2px solid var(--line);border-radius:20px;padding:14px 16px;display:flex;flex-direction:column;justify-content:center;gap:12px}
+.mr{display:grid;grid-template-columns:78px 1fr 48px;gap:4px 10px;align-items:center}
+.ml{font-weight:800;font-size:14px}
+.bar{height:22px;border-radius:999px;background:#eadfc8;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:999px;background:var(--gnr)}
+.mv{font-family:'Baloo 2';font-weight:800;font-size:18px;text-align:right}
+.mc{grid-column:2 / 4;font-size:12px;font-weight:700;color:var(--soft)}
+.rbox{border:2px solid var(--line);border-radius:20px;padding:14px;display:flex;gap:14px;align-items:center}
+.who{font-family:'Baloo 2';font-size:22px;font-weight:800;line-height:1.1}
+.spin{display:inline-block;width:18px;height:18px;border:3px solid #d9d2bd;border-top-color:var(--gnr);border-radius:50%;animation:sp .7s linear infinite;vertical-align:-4px;margin-right:6px}
+@keyframes sp{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.spin{animation-duration:2s}}
+</style>
 </head>
 <body>
-  <h1>Presensi Sambung Generus Tegal Alur A</h1>
-  <p>Website sedang dalam proses migrasi.</p>
+<header>
+  <h1>PRESENSI SAMBUNG GENERUS<br>TEGAL ALUR A</h1>
+  <p>Persentase kehadiran</p>
+</header>
+<main>
+  <div class="card">
+    <div class="sel">
+      <div class="field"><label>Tahun</label><select id="year"></select></div>
+      <div class="field"><label>Bulan</label><select id="month"></select></div>
+    </div>
+    <div style="margin-top:12px"><button class="btn" id="getTop">Get Data</button></div>
+  </div>
+
+  <div class="sect">Kehadiran bulan ini</div>
+  <div id="top"></div>
+
+  <div class="sect">Grafik kehadiran 3 bulan terakhir</div>
+  <div class="card"><div id="chart"></div></div>
+
+  <div class="sect">Cari siswa</div>
+  <div class="card">
+    <div class="sel">
+      <div class="field search">
+        <label>Nama siswa</label>
+        <input id="q" placeholder="Ketik nama siswa" autocomplete="off">
+        <div class="list" id="list" hidden></div>
+      </div>
+    </div>
+    <div style="margin-top:12px"><button class="btn" id="getStu">Get Data</button></div>
+    <div id="res"></div>
+  </div>
+</main>
+<footer style="text-align:center;font-size:13px;font-weight:800;color:var(--soft);padding:6px 12px 26px">&copy; 2026 Nurdin Febriyanto - Ver 1.0</footer>
+
+<script>
+var BULAN=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+var KELAS=['Paud','Caberawit','Generus'];
+var $=function(id){return document.getElementById(id)};
+function run(fn){var a=[].slice.call(arguments,1);if(!window.PPGTAA_API_URL)return Promise.reject(new Error('Alamat API belum diatur di config.js'));return fetch(window.PPGTAA_API_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({fn:fn,args:a})}).then(function(r){return r.json()}).then(function(r){if(!r||!r.ok)throw new Error((r&&r.error)||'Permintaan API gagal');return r.data})}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function msg(e){return String((e&&e.message)||e).replace(/^Error:\s*/,'')}
+
+var jp=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Jakarta',year:'numeric',month:'numeric'}).formatToParts(new Date()),jo={};
+jp.forEach(function(x){jo[x.type]=x.value});
+var now={getFullYear:function(){return +jo.year},getMonth:function(){return +jo.month-1}},y0=Math.min(2036,Math.max(2026,now.getFullYear()));
+(function(){var h='';for(var y=2026;y<=2036;y++)h+='<option value="'+y+'"'+(y===y0?' selected':'')+'>'+y+'</option>';$('year').innerHTML=h;
+ $('month').innerHTML=BULAN.map(function(b,i){return '<option value="'+i+'"'+(i===now.getMonth()?' selected':'')+'>'+b+'</option>'}).join('')})();
+
+function ring(p,cls,extra){return '<div class="ring '+(extra||'')+'" style="--p:'+p+'"><span>'+p+'%</span></div>'}
+function chips(s,dark){return '<div class="chips"><span class="chip h">Hadir '+s.h+'</span><span class="chip i">Izin '+s.i+'</span><span class="chip g">Alpa '+s.g+'</span></div>'}
+
+var BLN3=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+var COL={Paud:'#ff5d8f',Caberawit:'#14b8a6',Generus:'#7c5cff'};
+function drawChart(t){
+  var W=640,H=320,pl=42,pr=12,pt=26,pb=46,iw=W-pl-pr,ih=H-pt-pb;
+  var g=iw/t.length,bw=Math.min(44,(g-30)/3),gap=5;
+  var o='<svg class="ch" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Grafik persentase kehadiran per kelas">';
+  [0,25,50,75,100].forEach(function(v){
+    var y=pt+ih-ih*v/100;
+    o+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+y+'" y2="'+y+'" stroke="#eadfc8" stroke-width="1.5"/><text x="'+(pl-6)+'" y="'+(y+4)+'" font-size="11" text-anchor="end">'+v+'%</text>';
+  });
+  t.forEach(function(row,i){
+    var gw=3*bw+2*gap,x0=pl+g*i+(g-gw)/2,any=false;
+    KELAS.forEach(function(k,j){
+      var s=row.kelas[k],x=x0+j*(bw+gap);
+      if(s.exists){
+        any=true;var h=Math.max(2,ih*s.ph/100),y=pt+ih-h;
+        o+='<rect x="'+x+'" y="'+y+'" width="'+bw+'" height="'+h+'" rx="6" fill="'+COL[k]+'"/><text x="'+(x+bw/2)+'" y="'+(y-5)+'" font-size="12" text-anchor="middle">'+s.ph+'%</text>';
+      }else{
+        o+='<text x="'+(x+bw/2)+'" y="'+(pt+ih-6)+'" font-size="12" text-anchor="middle" style="fill:#9a96b5">-</text>';
+      }
+    });
+    o+='<text x="'+(pl+g*i+g/2)+'" y="'+(H-pb+22)+'" font-size="13" text-anchor="middle">'+row.label+'</text>';
+    if(!any)o+='<text x="'+(pl+g*i+g/2)+'" y="'+(pt+ih/2)+'" font-size="12" text-anchor="middle" style="fill:#9a96b5">Belum ada data</text>';
+  });
+  o+='</svg><div class="legend">'+KELAS.map(function(k){return '<span><i style="background:'+COL[k]+'"></i>'+k+'</span>'}).join('')+'</div><div class="empty" style="padding:8px 0 0;font-size:13px">Persentase hadir (H) per kelas</div>';
+  $('chart').innerHTML=o;
+}
+var topReq=0;
+function loadTop(){
+  var id=++topReq;$('getTop').disabled=true;
+  $('top').innerHTML='<div class="card empty"><span class="spin"></span>Memuat...</div>';
+  $('chart').innerHTML='<div class="empty"><span class="spin"></span>Memuat grafik...</div>';
+  run('getOverview',+$('year').value,+$('month').value).then(function(r){
+    if(id!==topReq)return;
+    drawChart(r.trend);
+    var h='';
+    var a=r.all;
+    if(a.exists){
+      h+='<div class="card hero" style="display:flex;gap:18px;align-items:center;flex-wrap:wrap">'+ring(a.ph,'','big dark')+
+        '<div class="meta"><b>Seluruh kelas (gabungan)</b><br>'+a.siswa+' siswa (L '+a.l+', P '+a.p+')<br>'+a.total+' catatan presensi'+chips(a)+'</div></div>';
+    }else{
+      h+='<div class="card empty">Belum ada data presensi untuk '+BULAN[+$('month').value]+' '+$('year').value+'.</div>';
+    }
+    h+='<div class="cards">';
+    KELAS.forEach(function(k){
+      var s=r.kelas[k];
+      if(s.exists)h+='<div class="k '+k+'">'+ring(s.ph)+'<div class="meta"><b>'+k+'</b><br>'+s.siswa+' siswa (L '+s.l+', P '+s.p+')'+chips(s)+'</div></div>';
+      else h+='<div class="k none">'+'<div class="meta"><b>'+k+'</b><br><span class="nodata">Belum ada data</span></div></div>';
+    });
+    h+='</div>';
+    $('top').innerHTML=h;
+  }).catch(function(e){if(id===topReq){$('top').innerHTML='<div class="card empty">'+esc(msg(e))+'</div>';$('chart').innerHTML=''}})
+  .then(function(){if(id===topReq)$('getTop').disabled=false});
+}
+var TOPMSG='<div class="card empty">Pilih tahun dan bulan, lalu tekan Get Data.</div>';
+function clearTop(){topReq++;$('top').innerHTML=TOPMSG;$('chart').innerHTML='<div class="empty">Tekan Get Data untuk menampilkan grafik.</div>';$('getTop').disabled=false}
+function clearStu(){sReq++;$('res').innerHTML='';$('getStu').disabled=false}
+$('year').onchange=function(){clearTop();clearStu()};
+$('month').onchange=function(){clearTop();clearStu()};
+$('getTop').onclick=loadTop;
+$('getStu').onclick=refreshStudent;
+
+/* ---- cari siswa ---- */
+var SISWA=[],cur=null,sReq=0;
+run('getSiswaList').then(function(l){SISWA=l}).catch(function(){});
+$('q').oninput=function(){
+  cur=null;clearStu();
+  var v=$('q').value.trim().toLowerCase(),box=$('list');
+  if(!v){box.hidden=true;return}
+  var m=SISWA.filter(function(s){return s.nama.toLowerCase().indexOf(v)>=0}).slice(0,30);
+  box.innerHTML=m.length?m.map(function(s,i){return '<button data-n="'+esc(s.nama)+'" data-k="'+s.kelas+'"><span>'+esc(s.nama)+'</span><span class="tag '+s.kelas+'">'+s.kelas+'</span></button>'}).join(''):'<div class="empty">Siswa tidak ditemukan</div>';
+  box.hidden=false;
+};
+$('list').onclick=function(e){
+  var b=e.target.closest('button');if(!b)return;
+  cur={nama:b.dataset.n,kelas:b.dataset.k};
+  $('q').value=cur.nama;$('list').hidden=true;clearStu();
+};
+document.addEventListener('click',function(e){if(!e.target.closest('.search'))$('list').hidden=true});
+
+function monthRow(m,first){
+  if(!m.exists)return '<div class="mr"><div class="ml">'+esc(m.label)+'</div><div class="bar"></div><div class="mv" style="color:var(--soft)">-</div><div class="mc">Belum ada data</div></div>';
+  return '<div class="mr"><div class="ml">'+esc(m.label)+'</div><div class="bar"><i style="width:'+m.ph+'%"></i></div><div class="mv">'+m.ph+'%</div><div class="mc">Hadir '+m.h+' - Izin '+m.i+' - Alpa '+m.g+'</div></div>';
+}
+function refreshStudent(){
+  if(!cur){$('res').innerHTML='<div class="empty">Ketik nama lalu pilih siswa dari daftar, kemudian tekan Get Data.</div>';return}
+  var id=++sReq;$('getStu').disabled=true;
+  var yb=+$('year').value,mb=+$('month').value;
+  $('res').innerHTML='<div class="empty"><span class="spin"></span>Memuat...</div>';
+  run('getSiswaStat',cur.nama,cur.kelas,yb,mb).then(function(r){
+    if(id!==sReq)return;
+    var t=r.tahun,y;
+    if(t.exists)y='<div class="ring dark big" style="--p:'+t.ph+';--c:var(--cbr)"><span>'+t.ph+'%</span></div><div class="meta"><b>Tahun '+yb+'</b><br>'+t.total+' pertemuan tercatat</div>'+chips(t);
+    else y='<div class="meta"><b>Tahun '+yb+'</b><br><span class="nodata">Belum ada data</span></div>';
+    $('res').innerHTML='<div style="margin-top:14px"><div class="who">'+esc(r.nama)+'</div><span class="tag '+r.kelas+'">'+r.kelas+'</span>'+
+      '<div class="meta" style="margin-top:8px;font-size:15px">Jenis kelamin: '+esc(r.jk||'-')+'<br>Nama orang tua: '+esc(r.ortu||'-')+'</div></div>'+
+      '<div class="stu"><div class="ybox">'+y+'</div><div class="mbox2">'+r.bulan3.map(monthRow).join('')+'</div></div>';
+  }).catch(function(e){if(id===sReq)$('res').innerHTML='<div class="empty">'+esc(msg(e))+'</div>'})
+  .then(function(){if(id===sReq)$('getStu').disabled=false});
+}
+clearTop();
+</script>
 </body>
 </html>
