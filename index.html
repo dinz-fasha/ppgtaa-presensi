@@ -1,7 +1,6 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-<script src="./config.js"></script>
 <base target="_top">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -110,11 +109,12 @@ svg.ch text{font-family:'Nunito',sans-serif;font-weight:800;fill:#231f4d}
 </main>
 <footer style="text-align:center;font-size:13px;font-weight:800;color:var(--soft);padding:6px 12px 26px">&copy; 2026 Nurdin Febriyanto - Ver 1.0</footer>
 
+<script src="config.js"></script>
 <script>
 var BULAN=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
 var KELAS=['Paud','Caberawit','Generus'];
 var $=function(id){return document.getElementById(id)};
-function run(fn){var a=[].slice.call(arguments,1);if(!window.PPGTAA_API_URL)return Promise.reject(new Error('Alamat API belum diatur di config.js'));return fetch(window.PPGTAA_API_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({fn:fn,args:a})}).then(function(r){return r.json()}).then(function(r){if(!r||!r.ok)throw new Error((r&&r.error)||'Permintaan API gagal');return r.data})}
+function run(fn){var a=[].slice.call(arguments,1);return fetch(window.PPGTAA_API_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({fn:fn,args:a})}).then(function(r){return r.json()}).then(function(x){if(!x.ok)throw new Error(x.error||'Permintaan gagal');return x.data})}
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function msg(e){return String((e&&e.message)||e).replace(/^Error:\s*/,'')}
 
