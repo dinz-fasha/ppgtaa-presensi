@@ -627,12 +627,12 @@ function renderHist(r){
     hItems[it.id]=it;
     var d=it.data||{},rs=d.restored;
     var badge=it.status==='Aktif'?'<span class="ok">Aktif</span>':'<span class="ok back">Dikembalikan'+(rs?' oleh '+esc(rs.by)+', '+esc(rs.at):'')+'</span>';
-    return '<div class="card hc '+(cls[it.aksi]||'')+'"><div class="top"><span class="ttl">#'+it.id+' '+esc(it.aksi)+'</span>'+
+    return '<div class="card hc '+(cls[it.aksi]||'')+'"><div class="top"><span class="ttl">#'+esc(it.id)+' '+esc(it.aksi)+'</span>'+
       (it.kelas?'<span class="tag '+esc(it.kelas)+'">'+esc(it.kelas)+'</span>':'')+badge+'</div>'+
       '<div class="sub">'+esc(it.waktu)+' - oleh '+esc(it.editor)+(it.periode?' - '+esc(it.periode):'')+'</div>'+
       '<div class="rs">'+esc(it.ringkasan)+'</div>'+
       '<details><summary>Lihat rincian</summary>'+histDetail(it)+'</details>'+
-      (it.canRestore?'<div style="margin-top:10px"><button class="btn dark rbtn" data-id="'+it.id+'">Kembalikan</button></div>':'')+'</div>';
+      (it.canRestore?'<div style="margin-top:10px"><button class="btn dark rbtn" data-id="'+esc(it.id)+'">Kembalikan</button></div>':'')+'</div>';
   }).join('');
 }
 $('hList').onclick=function(e){
