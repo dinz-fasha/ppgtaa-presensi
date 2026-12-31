@@ -360,7 +360,19 @@ var dKelas='';
 function run(fn){var args=[].slice.call(arguments,1);return fetch(window.PPGTAA_API_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({fn:fn,args:args})}).then(function(r){return r.json()}).then(function(x){if(!x.ok)throw new Error(x.error||'Permintaan gagal');return x.data;});}
 function msg(e){return String((e&&e.message)||e).replace(/^Error:\s*/,'')}
 function toast(t,bad){var el=$('toast');el.textContent=t;el.className=bad?'bad':'';clearTimeout(toast.t);toast.t=setTimeout(function(){el.className='hide'},3200)}
-function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, function(c) {
+    return {
+      '&': '&amp;',
+      '<': '&lt;',
+      '>': '&gt;',
+      '"': '&quot;',
+      "'": '&#39;'
+    }[c];
+  });
+}
+
 function busy(btn,on,label){btn.disabled=on;if(on){btn.dataset.l=btn.innerHTML;btn.innerHTML='<span class="spin"></span>'+(label||'Memproses...')}else if(btn.dataset.l){btn.innerHTML=btn.dataset.l}}
 
 /* ---------- Jendela konfirmasi ---------- */
