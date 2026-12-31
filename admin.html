@@ -516,16 +516,45 @@ $('saveBtn').onclick=function(){
 
 /* ---------- Database siswa ---------- */
 var DB=[];
-function renderDb(db){
-  if(db)DB=db;var f=$('sFilter').value;
-  $('sBody').innerHTML=DB.filter(function(s){return !f||s.kelas===f}).map(function(s,i){
-    return '<tr><td>'+esc(s.no||i+1)+'</td><td>'+esc(s.nama)+'</td><td><span class="tag '+s.kelas+'">'+s.kelas+'</span></td><td>'+esc(s.jk)+'</td><td>'+esc(s.ortu)+'</td></tr>'}).join('')||'<tr><td colspan="5" class="empty">Belum ada data</td></tr>';
-  var h='<option value="">Pilih nama siswa</option>';
-  KELAS.forEach(function(k){
-    var l=DB.filter(function(s){return s.kelas===k});
-    if(l.length)h+='<optgroup label="'+k+'">'+l.map(function(s){return '<option value="'+esc(k+'|'+s.nama)+'">'+esc(s.nama)+'</option>'}).join('')+'</optgroup>';
+function renderDb(db) {
+  if (db) DB = db;
+
+  var f = $('sFilter').value;
+
+  $('sBody').innerHTML = DB.filter(function(s) {
+    return !f || s.kelas === f;
+  }).map(function(s, i) {
+    var kelas = esc(s.kelas);
+
+    return '<tr>' +
+      '<td>' + esc(s.no || i + 1) + '</td>' +
+      '<td>' + esc(s.nama) + '</td>' +
+      '<td><span class="tag ' + kelas + '">' + kelas + '</span></td>' +
+      '<td>' + esc(s.jk) + '</td>' +
+      '<td>' + esc(s.ortu) + '</td>' +
+      '</tr>';
+  }).join('') || '<tr><td colspan="5" class="empty">Belum ada data</td></tr>';
+
+  var h = '<option value="">Pilih nama siswa</option>';
+
+  KELAS.forEach(function(k) {
+    var l = DB.filter(function(s) {
+      return s.kelas === k;
+    });
+
+    if (l.length) {
+      h += '<optgroup label="' + esc(k) + '">' +
+        l.map(function(s) {
+          return '<option value="' +
+            esc(k + '|' + s.nama) + '">' +
+            esc(s.nama) +
+            '</option>';
+        }).join('') +
+        '</optgroup>';
+    }
   });
-  $('delSel').innerHTML=h;
+
+  $('delSel').innerHTML = h;
 }
 function refreshDb(){run('getDatabase',PIN).then(renderDb).catch(function(e){toast(msg(e),true)})}
 function clearSiswaForm(){
