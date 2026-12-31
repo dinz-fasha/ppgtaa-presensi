@@ -665,7 +665,7 @@ function loadDash(){
   var q={year:+$('dYear').value,month:+$('dMonth').value};
   busy($('dGetBtn'),true,'Memuat...');
   $('dBody').innerHTML='<div class="card empty"><span class="spin" style="border-color:#ccc;border-top-color:var(--acc)"></span>Memuat data...</div>';
-  run('getOverview',q.year,q.month).then(function(ov){
+  run('getOverview',PIN,q.year,q.month).then(function(ov){
     if(id!==dReq)return;
     dYM=q;dKelas='';renderOverview(ov);
   }).catch(function(e){if(id===dReq)$('dBody').innerHTML='<div class="card empty">'+esc(msg(e))+'</div>'})
